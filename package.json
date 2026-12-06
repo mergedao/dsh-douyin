@@ -43,9 +43,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/dushaobindoudou/dsh-douyin.git"
+    "url": "https://github.com/mergedao/dsh-douyin.git"
   },
-  "homepage": "https://github.com/dushaobindoudou/dsh-douyin#readme",
+  "homepage": "https://github.com/mergedao/dsh-douyin#readme",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
