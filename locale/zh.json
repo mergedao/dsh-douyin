@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "抖音工作台",
+    "description": "把官方 douyin-open-cli 接进 DeepSeek Harness：扫码登录、增量内容库、作品检索、节奏体检、选题库导出，以及外部视频搬运（解析 / 下载 / 1080×1920 竖屏成片）。",
+    "detail": "docs/DETAIL.md"
+  }
+}

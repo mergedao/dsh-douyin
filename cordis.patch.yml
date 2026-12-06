@@ -1,0 +1,14 @@
+# The dsh-douyin bundle patch.
+#
+# This package is a dsh *plugin bundle*: the profile composer reads this file
+# through the `dsh.bundle.patch` manifest field in package.json and applies it
+# as a layer over the profile it is installed into.
+#
+# The layer does exactly one thing - mount the plugin row - so the composer
+# owns everything else (services, HMR) and the workbench composes with any web
+# profile. The host half registers the douyin_* agent tools; there is no
+# client half (no UI panel), the workbench lives entirely in the session.
+
+- insert:
+    - id: plugin-douyin
+      name: dsh-douyin

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Douyin workbench",
+    "description": "Douyin workbench for DeepSeek Harness: scan-login, incremental content library, video search, topic export and an external-video porter (inspect / download / vertical render) over the official douyin-open-cli.",
+    "detail": "docs/DETAIL.md"
+  }
+}
