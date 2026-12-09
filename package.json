@@ -1,6 +1,6 @@
 {
   "name": "dsh-douyin",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Douyin workbench for the DeepSeek Harness (dsh) - scan-login, incremental content library, and a full workbench panel (overview, video wall, favorites, text backfill, topic export) over the official douyin-open-cli.",
   "type": "module",
   "main": "index.js",

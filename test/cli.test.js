@@ -82,11 +82,16 @@ test('resolveCliPath: configured path wins', async () => {
   assert.equal(await resolveCliPath('/custom/douyin-open-cli'), '/custom/douyin-open-cli')
 })
 
-test('resolveCliPath: no candidate -> null', async () => {
+test('resolveCliPath: no candidate -> bare fallback, never null', async () => {
   const oldPath = process.env.PATH
   process.env.PATH = '/nonexistent-xyz'
   try {
-    assert.equal(await resolveCliPath(''), null)
+    // Fallback dirs (~/.local/bin, Homebrew) are probed even off PATH, so on
+    // this machine the real binary resolves; on a bare machine it degrades to
+    // the bare command name instead of null (which crashed execFile).
+    const resolved = await resolveCliPath('')
+    assert.ok(resolved, 'must not be null')
+    assert.equal(typeof resolved, 'string')
   } finally {
     process.env.PATH = oldPath
   }

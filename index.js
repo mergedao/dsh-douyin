@@ -11,6 +11,7 @@
  */
 
 import { resolveCliPath, cliAvailability } from './lib/cli.js'
+import { ensureCliInstalled } from './lib/install.js'
 import { buildToolDefinitions } from './lib/tools.js'
 import { defaultLibraryDir } from './lib/store.js'
 import { registerDouyinSkill } from './lib/skill.js'
@@ -62,18 +63,30 @@ export function apply(ctx, config = {}) {
     libraryDir: config.libraryDir || defaultLibraryDir(),
   }
 
-  // Resolve the binary once at startup; a task keeps using one install.
+  // Resolve the binary once at startup; auto-install from the official CDN
+  // when missing, so a fresh profile boots into a working workbench. A task
+  // keeps using one install.
   ctx.effect(() => {
     let cancelled = false
     ;(async () => {
+      const log = (message) => ctx.logger?.info?.(`[dsh-douyin] ${message}`)
       const cliPath = await resolveCliPath(config.cliPath)
       if (cancelled) return
       remote.cliPath = cliPath
-      const availability = await cliAvailability(cliPath)
-      if (!availability.available) {
-        ctx.logger?.warn?.(`[dsh-douyin] ${availability.hint}`)
+      let availability = await cliAvailability(cliPath)
+      if (!availability.available && !config.cliPath) {
+        const install = await ensureCliInstalled({ log })
+        if (install.installed) {
+          remote.cliPath = install.cliPath
+          availability = await cliAvailability(install.cliPath)
+        } else {
+          ctx.logger?.warn?.(`[dsh-douyin] ${install.error?.message ?? availability.hint}`)
+        }
+      }
+      if (availability.available) {
+        ctx.logger?.info?.(`[dsh-douyin] douyin-open-cli at ${remote.cliPath}`)
       } else {
-        ctx.logger?.info?.(`[dsh-douyin] douyin-open-cli at ${cliPath}`)
+        ctx.logger?.warn?.(`[dsh-douyin] ${availability.hint}`)
       }
     })()
     return () => { cancelled = true }

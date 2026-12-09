@@ -3,6 +3,9 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { promises as fs } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { buildToolDefinitions } from '../lib/tools.js'
 
 /** Build a remote whose runCli calls are answered by a scripted responder. */
@@ -74,6 +77,34 @@ test('douyin_auth_login: complete passes --complete flag', async () => {
   })
   const out = await toolsOf(remote).douyin_auth_login.execute({ step: 'complete' })
   assert.equal(out.loggedIn, true)
+})
+
+test('douyin_auth_login: complete triggers post-login sync', async () => {
+  const dir = await fs.mkdtemp(join(tmpdir(), 'dsh-douyin-tools-'))
+  const calls = []
+  const remote = {
+    ...makeRemote((args) => {
+      calls.push(`${args[0]} ${args[1] ?? ''}`)
+      if (args[0] === 'auth' && args[1] === 'login') {
+        assert.ok(args.includes('--complete'))
+        return { json: { ok: true, data: { status: 'success' } } }
+      }
+      if (args[0] === 'video' && args[1] === 'list') {
+        return { json: { ok: true, data: { data: { AwemeList: [], Cursor: 0, HasMore: false } } } }
+      }
+      if (args[0] === 'user' && args[1] === 'favorites') {
+        return { json: { ok: true, data: { data: { AwemeList: [], Cursor: 0, HasMore: false } } } }
+      }
+      return { json: { ok: true, data: {} } }
+    }),
+    libraryDir: dir,
+  }
+  const out = await toolsOf(remote).douyin_auth_login.execute({ step: 'complete' })
+  assert.equal(out.loggedIn, true)
+  assert.ok(out.sync, 'login should refresh the library')
+  assert.ok(calls.some((c) => c.startsWith('video list')), 'should page video list after login')
+  assert.ok(calls.some((c) => c.startsWith('user favorites')), 'should page favorites after login')
+  await fs.rm(dir, { recursive: true, force: true })
 })
 
 test('douyin_auth_login: force adds --force', async () => {
