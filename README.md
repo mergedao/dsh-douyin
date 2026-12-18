@@ -1,5 +1,7 @@
 # dsh-douyin
 
+[![腾讯 WorkBuddy](https://raw.githubusercontent.com/dushaobindoudou/dsh-plugin/main/assets/tencent-promo/tencent-workbuddy.png)](https://curl.qcloud.com/kmsgnXbm) [![腾讯云国际站](https://raw.githubusercontent.com/dushaobindoudou/dsh-plugin/main/assets/tencent-promo/tencent-cloud.png)](https://curl.qcloud.com/LwGF7bzd)
+
 抖音工作台（Douyin workbench）— 把官方 `douyin-open-cli` 接进 DeepSeek Harness，并在上面加一层**本地内容库**：扫码登录、增量盘库、作品检索、节奏体检、选题库导出，全部以 `douyin_*` 工具暴露给 agent。
 
 ## 能力
